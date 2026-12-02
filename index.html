@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPLG '26 — Direktori Siswa</title>
+
+  <!-- Modern 2026 Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: rgba(18, 21, 30, 0.72);
+      --surface-solid: #10131c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(200, 255, 0, 0.45);
+      --lime: #c8ff00;
+      --mint: #00f5a0;
+      --cyan: #00d9f5;
+      --text: #f5f7ff;
+      --muted: #8b92a8;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Ambient Background Grid + Glow */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-glow::before,
+    .bg-glow::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.22;
+    }
+
+    .bg-glow::before {
+      width: 520px;
+      height: 520px;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-65%);
+      background: var(--mint);
+    }
+
+    .bg-glow::after {
+      width: 460px;
+      height: 460px;
+      top: -100px;
+      left: 50%;
+      transform: translateX(10%);
+      background: var(--lime);
+      opacity: 0.14;
+    }
+
+    /* Floating Navbar */
+    .navbar {
+      position: sticky;
+      top: 16px;
+      z-index: 40;
+      width: min(1200px, calc(100% - 32px));
+      margin: 16px auto 0;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(12, 14, 20, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .nav-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-pill strong {
+      color: var(--lime);
+    }
+
+    /* Hero Section */
+    header {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 60px 0 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--mint);
+      background: rgba(0, 245, 160, 0.08);
+      border: 1px solid rgba(0, 245, 160, 0.25);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(2.4rem, 7vw, 4.8rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: 820px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(110deg, var(--lime) 0%, var(--mint) 55%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    header p {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      max-width: 540px;
+      line-height: 1.65;
+    }
+
+    /* Command-Style Search Bar */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      margin-top: 32px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      width: 20px;
+      height: 20px;
+      transition: color 0.2s;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 18px 92px 18px 52px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(18, 21, 30, 0.85);
+      backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    .search-input::placeholder {
+      color: #6b7287;
+    }
+
+    .search-input:focus {
+      border-color: var(--lime);
+      background: rgba(20, 24, 34, 0.98);
+      box-shadow: 0 0 0 4px rgba(200, 255, 0, 0.12);
+    }
+
+    .search-wrap:focus-within .search-icon {
+      color: var(--lime);
+    }
+
+    .search-actions {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kbd-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 8px;
+      user-select: none;
+    }
+
+    .clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .clear-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .clear-btn.show {
+      display: inline-flex;
+    }
+
+    /* Main Section */
+    main {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 18px 0 90px;
+    }
+
+    /* Controls / Filter Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .filter-btn.active {
+      background: var(--lime);
+      color: #090b0f;
+      border-color: var(--lime);
+      box-shadow: 0 4px 20px rgba(200, 255, 0, 0.25);
+    }
+
+    .meta-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .count-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .count-label span {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sort-btn:hover,
+    .sort-btn.active {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    /* Bento Card Grid */
+    .daftar {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.7),
+                  0 0 28px -12px rgba(200, 255, 0, 0.22);
+    }
+
+    /* Photo Container */
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.2;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #141824;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.07);
+    }
+
+    /* Fallback Avatar */
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar-fallback::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.22), transparent 60%);
+    }
+
+    .avatar-initials {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 3.1rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.94);
+      z-index: 1;
+    }
+
+    .avatar-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.78);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      z-index: 1;
+    }
+
+    /* Floating Badges over Photo */
+    .media-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .badge-id,
+    .badge-class {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(6, 7, 10, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .badge-class {
+      color: var(--lime);
+    }
+
+    /* Card Content */
+    .card-body {
+      padding: 15px 6px 6px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .student-info {
+      min-width: 0;
+    }
+
+    .student-name {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      margin-bottom: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+    }
+
+    .student-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .cta-circle {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cta-circle svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .cta-circle {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #080a0e;
+    }
+
+    .card:hover .cta-circle svg {
+      transform: translate(2px, -2px);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 64px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .empty-state h3 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .reset-btn {
+      border: none;
+      background: var(--lime);
+      color: #090b0f;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    /* ========================================
+       BIODATA MODAL (2026 Glass Bento Drawer)
+    ======================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 9, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(820px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0d1018;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--lime);
+      color: #080a0e;
+      border-color: var(--lime);
+    }
+
+    .modal-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .modal-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 3.6;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #141824;
+      border: 1px solid var(--border);
+    }
+
+    .modal-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-header {
+      padding-right: 44px;
+      margin-bottom: 18px;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(200, 255, 0, 0.12);
+      color: var(--lime);
+      border: 1px solid rgba(200, 255, 0, 0.25);
+    }
+
+    .modal-tag.secondary {
+      background: rgba(0, 245, 160, 0.1);
+      color: var(--mint);
+      border-color: rgba(0, 245, 160, 0.25);
+    }
+
+    .modal-name {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .bio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bio-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+    }
+
+    .bio-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .bio-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .bio-value {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .modal-nav {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .photo-file-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+    }
+
+    footer span {
+      color: var(--lime);
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 760px) {
+      .modal-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-photo {
+        max-width: 240px;
+        margin: 0 auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      .modal-header {
+        text-align: center;
+        padding-right: 0;
+      }
+
+      .modal-tags {
+        justify-content: center;
+      }
+
+      .photo-file-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        top: 10px;
+        padding: 10px 14px;
+      }
+
+      .nav-pill .hide-mobile {
+        display: none;
+      }
+
+      header {
+        padding: 40px 0 28px;
+      }
+
+      .search-input {
+        padding: 15px 52px 15px 46px;
+        font-size: 0.92rem;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .meta-controls {
+        justify-content: space-between;
+      }
+
+      .daftar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        padding: 8px;
+        border-radius: 18px;
+      }
+
+      .card-media {
+        border-radius: 12px;
+      }
+
+      .media-badges {
+        top: 7px;
+        left: 7px;
+        right: 7px;
+      }
+
+      .badge-id,
+      .badge-class {
+        font-size: 0.62rem;
+        padding: 4px 7px;
+      }
+
+      .card-body {
+        padding: 10px 4px 4px;
+        gap: 6px;
+      }
+
+      .student-name {
+        font-size: 0.9rem;
+      }
+
+      .student-sub {
+        font-size: 0.65rem;
+      }
+
+      .cta-circle {
+        width: 30px;
+        height: 30px;
+      }
+
+      .cta-circle svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .avatar-initials {
+        font-size: 2.2rem;
+      }
+
+      .modal-card {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .bio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Floating Navbar -->
+  <nav class="navbar">
+    <a href="#" class="brand">
+      <span class="status-dot"></span>
+      PPLG // 26
+    </a>
+    <div class="nav-pill">
+      <strong id="totalBadge">24</strong>
+      <span>SISWA</span>
+      <span class="hide-mobile">• SMKN 1 KERTAJATI</span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header>
+    <div class="eyebrow">✦ Directory • X PPLG SMKN 1 Kertajati</div>
+    <h1>
+      Direktori Siswa<br />
+      <span class="gradient-text">PPLG 2026.</span>
+    </h1>
+    <p>
+      Klik foto atau kartu siswa untuk melihat biodata lengkap, hobi, dan informasi mereka.
+    </p>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+
+      <input
+        id="searchInput"
+        class="search-input"
+        type="text"
+        placeholder="Cari nama, hobi, atau alamat siswa..."
+        autocomplete="off"
+      />
+
+      <div class="search-actions">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="Hapus pencarian">✕</button>
+        <span class="kbd-hint">/</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Directory -->
+  <main>
+    <div class="controls">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="ALL" type="button">Semua</button>
+        <button class="filter-btn" data-filter="GAME" type="button">Gaming</button>
+        <button class="filter-btn" data-filter="MUSIK" type="button">Musik &amp; Nonton</button>
+        <button class="filter-btn" data-filter="OLAHRAGA" type="button">Olahraga</button>
+        <button class="filter-btn" data-filter="KREATIF" type="button">Kreatif &amp; Unik</button>
+      </div>
+
+      <div class="meta-controls">
+        <div class="count-label">
+          Menampilkan <span id="visibleCount">24</span> siswa
+        </div>
+        <button id="sortBtn" class="sort-btn" type="button" title="Urutkan A-Z">
+          A–Z ↕
+        </button>
+      </div>
+    </div>
+
+    <div class="daftar" id="studentGrid"></div>
+
+    <div class="empty-state" id="emptyState">
+      <h3>Siswa tidak ditemukan</h3>
+      <p>Coba cek ejaan nama, hobi, atau reset filter yang aktif.</p>
+      <button class="reset-btn" id="resetBtn" type="button">Reset Pencarian</button>
+    </div>
+  </main>
+
+  <!-- Biodata Popup Modal -->
+  <div class="modal-overlay" id="bioModal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Tutup biodata">✕</button>
+
+      <div class="modal-layout">
+        <div class="modal-photo" id="modalPhotoWrap"></div>
+
+        <div>
+          <div class="modal-header">
+            <div class="modal-tags">
+              <span class="modal-tag" id="modalId">#01</span>
+              <span class="modal-tag secondary" id="modalKelas">X PPLG</span>
+            </div>
+            <h2 class="modal-name" id="modalName">Nama Siswa</h2>
+          </div>
+
+          <div class="bio-grid">
+            <div class="bio-box">
+              <div class="bio-label">Tempat, Tanggal Lahir</div>
+              <div class="bio-value" id="modalTtl">-</div>
+            </div>
+
+            <div class="bio-box">
+              <div class="bio-label">Umur</div>
+              <div class="bio-value" id="modalUmur">-</div>
+            </div>
+
+            <div class="bio-box">
+              <div class="bio-label">Pendidikan</div>
+              <div class="bio-value" id="modalPendidikan">-</div>
+            </div>
+
+            <div class="bio-box">
+              <div class="bio-label">Hobi</div>
+              <div class="bio-value" id="modalHobi">-</div>
+            </div>
+
+            <div class="bio-box full">
+              <div class="bio-label">Alamat</div>
+              <div class="bio-value" id="modalAlamat">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-nav">
+        <button class="nav-btn" id="prevBtn" type="button">← Sebelumnya</button>
+        <span class="photo-file-hint" id="modalFileHint">Src/Img/Nai.jpeg</span>
+        <button class="nav-btn" id="nextBtn" type="button">Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    PPLG 2026 DIRECTORY — <span>SMKN 1 KERTAJATI</span>
+  </footer>
+
+  <script>
+    // =================================================================
+    // DATA 24 SISWA PPLG 2026 (Urut 1 - 24, Foto Format 1 Nama .jpeg)
+    // =================================================================
+    const students = [
+      {
+        id: 1,
+        name: "Nai Fitri Wulan Sari",
+        kelas: "X PPLG",
+        img: "Src/Img/Nai.jpeg",
+        ttl: "Majalengka, 18 Oktober 2008",
+        umur: "-",
+        alamat: "Blok Sukamaju, Desa Babakan, Kec. Kertajati, Kab. Majalengka",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "-"
+      },
+      {
+        id: 2,
+        name: "Nanda Anita",
+        kelas: "X PPLG",
+        img: "Src/Img/Nanda.jpeg",
+        ttl: "Majalengka, 11 Mei",
+        umur: "-",
+        alamat: "Desa Panyingkiran",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "-"
+      },
+      {
+        id: 3,
+        name: "Muhamad Rizqi",
+        kelas: "X PPLG",
+        img: "Src/Img/Rizqi.jpeg",
+        ttl: "27 Februari 2011",
+        umur: "15 Tahun",
+        alamat: "Panyingkiran",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Rebahan"
+      },
+      {
+        id: 4,
+        name: "Selvi Fauziah Ali",
+        kelas: "X PPLG",
+        img: "Src/Img/Selvi.jpeg",
+        ttl: "28 Maret 2011",
+        umur: "15 Tahun",
+        alamat: "Dsn. Sukamelang",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Mendengar musik, menonton, membaca"
+      },
+      {
+        id: 5,
+        name: "Dhela Trisnawati",
+        kelas: "X PPLG",
+        img: "Src/Img/Dhela.jpeg",
+        ttl: "Majalengka, 01 Maret 2011",
+        umur: "15 Tahun",
+        alamat: "Kertawinangun",
+        pendidikan: "SMK",
+        hobi: "Memasak"
+      },
+      {
+        id: 6,
+        name: "Raihan Aimar",
+        kelas: "X PPLG",
+        img: "Src/Img/Raihan.jpeg",
+        ttl: "Sumedang, 17 Januari 2011",
+        umur: "15 Tahun",
+        alamat: "Dusun Sukamelang, Desa Babakan",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Badminton"
+      },
+      {
+        id: 7,
+        name: "Muhamad Anwarul Pawaid",
+        kelas: "X PPLG",
+        img: "Src/Img/Anwarul.jpeg",
+        ttl: "Majalengka, 06 Oktober 2010",
+        umur: "15 Tahun",
+        alamat: "Kec. Dawuan, Desa Balida",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Mengedit"
+      },
+      {
+        id: 8,
+        name: "Zaskia Dewi Rasti",
+        kelas: "X PPLG",
+        img: "Src/Img/Zaskia.jpeg",
+        ttl: "Majalengka, 24 Juni 2011",
+        umur: "15 Tahun",
+        alamat: "Antranaya",
+        pendidikan: "SMK",
+        hobi: "Mendengarkan musik"
+      },
+      {
+        id: 9,
+        name: "Nafisa Riski Maulidia",
+        kelas: "X PPLG",
+        img: "Src/Img/Nafisa.jpeg",
+        ttl: "26 Desember 2010",
+        umur: "16 Tahun",
+        alamat: "Pasiripis",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Memasak, menonton dracin"
+      },
+      {
+        id: 10,
+        name: "Anisah Arohmah",
+        kelas: "X PPLG",
+        img: "Src/Img/Anisah.jpeg",
+        ttl: "Majalengka, 11 Juni 2010",
+        umur: "-",
+        alamat: "-",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "-"
+      },
+      {
+        id: 11,
+        name: "Diva Alfiatul R",
+        kelas: "X PPLG",
+        img: "Src/Img/Diva.jpeg",
+        ttl: "Majalengka, 27-2011",
+        umur: "15 Tahun",
+        alamat: "Babakan",
+        pendidikan: "SMK",
+        hobi: "Menggambar"
+      },
+      {
+        id: 12,
+        name: "Syeikha Salwa Nuraliya",
+        kelas: "X PPLG",
+        img: "Src/Img/Syeikha.jpeg",
+        ttl: "Majalengka, 04 Oktober 2010",
+        umur: "-",
+        alamat: "Cibogor",
+        pendidikan: "SMK",
+        hobi: "-"
+      },
+      {
+        id: 13,
+        name: "Zahra Khaerunisa R",
+        kelas: "X PPLG",
+        img: "Src/Img/Zahra.jpeg",
+        ttl: "14 Februari 2011",
+        umur: "-",
+        alamat: "Desa Kertajati",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "-"
+      },
+      {
+        id: 14,
+        name: "Neng Sri Sunengsig",
+        kelas: "X PPLG",
+        img: "Src/Img/Neng.jpeg",
+        ttl: "Majalengka, 19 Maret 2011",
+        umur: "15 Tahun",
+        alamat: "Antranaya",
+        pendidikan: "SMK",
+        hobi: "Menulis"
+      },
+      {
+        id: 15,
+        name: "Lala Laisah",
+        kelas: "X PPLG",
+        img: "Src/Img/Lala.jpeg",
+        ttl: "Majalengka, 29 April 2010",
+        umur: "-",
+        alamat: "Mekarjaya",
+        pendidikan: "SMK",
+        hobi: "Volly, nari"
+      },
+      {
+        id: 16,
+        name: "Muhamad Rifki",
+        kelas: "X PPLG",
+        img: "Src/Img/Rifki.jpeg",
+        ttl: "07 Mei 2010",
+        umur: "16 Tahun",
+        alamat: "Panyingkiran",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Olahraga"
+      },
+      {
+        id: 17,
+        name: "Aditia Pratama",
+        kelas: "X PPLG",
+        img: "Src/Img/Aditia.jpeg",
+        ttl: "15 Juli 2010",
+        umur: "16 Tahun",
+        alamat: "Pasiripis",
+        pendidikan: "Pelajar",
+        hobi: "Main game"
+      },
+      {
+        id: 18,
+        name: "Krisna Maulana",
+        kelas: "X PPLG",
+        img: "Src/Img/Krisna.jpeg",
+        ttl: "27 November 2045",
+        umur: "Dari masa depan",
+        alamat: "Sumber Kulon, Los Angeles, Amerika",
+        pendidikan: "Sarjana Perang",
+        hobi: "Membantu Ultraman melawan monster"
+      },
+      {
+        id: 19,
+        name: "Dede Hendar Ramadhan",
+        kelas: "X PPLG",
+        img: "Src/Img/Dede.jpeg",
+        ttl: "Majalengka, 9 September 2011",
+        umur: "15 Tahun",
+        alamat: "Desa Palasah",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Denger musik / main gitar"
+      },
+      {
+        id: 20,
+        name: "Banyu",
+        kelas: "X PPLG",
+        img: "Src/Img/Banyu.jpeg",
+        ttl: "Jepang",
+        umur: "14 Tahun",
+        alamat: "Bandung",
+        pendidikan: "Dosen",
+        hobi: "Mancing"
+      },
+      {
+        id: 21,
+        name: "Shalsabila Nur Aprillia",
+        kelas: "X PPLG",
+        img: "Src/Img/Shalsabila.jpeg",
+        ttl: "Majalengka, 27 April 2010",
+        umur: "-",
+        alamat: "Panyingkiran, Jatitujuh",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "-"
+      },
+      {
+        id: 22,
+        name: "Repano",
+        kelas: "X PPLG",
+        img: "Src/Img/Repano.jpeg",
+        ttl: "10 Desember 2010",
+        umur: "15 Tahun",
+        alamat: "Dusun Sukaresmi, Desa Sukamulya",
+        pendidikan: "-",
+        hobi: "Main game"
+      },
+      {
+        id: 23,
+        name: "Ja'far Sodik",
+        kelas: "X PPLG",
+        img: "Src/Img/Jafar.jpeg",
+        ttl: "Kertajati",
+        umur: "18 Tahun",
+        alamat: "Kertajati",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Futsal"
+      },
+      {
+        id: 24,
+        name: "Raffa Aditya Pratama",
+        kelas: "X PPLG",
+        img: "Src/Img/Raffa.jpeg",
+        ttl: "23 November 2010",
+        umur: "16 Tahun",
+        alamat: "Desa Kertawinangun, Kertajati, Majalengka",
+        pendidikan: "SMKN 1 Kertajati",
+        hobi: "Main game"
+      }
+    ];
+
+    const fallbackGradients = [
+      "linear-gradient(135deg, #0f766e, #064e3b)",
+      "linear-gradient(135deg, #4338ca, #1e1b4b)",
+      "linear-gradient(135deg, #0e7490, #164e63)",
+      "linear-gradient(135deg, #6d28d9, #3b0764)",
+      "linear-gradient(135deg, #047857, #111827)",
+      "linear-gradient(135deg, #1d4ed8, #0f172a)"
+    ];
+
+    const grid = document.getElementById("studentGrid");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const filterGroup = document.getElementById("filterGroup");
+    const sortBtn = document.getElementById("sortBtn");
+    const visibleCount = document.getElementById("visibleCount");
+    const totalBadge = document.getElementById("totalBadge");
+    const emptyState = document.getElementById("emptyState");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // Modal elements
+    const bioModal = document.getElementById("bioModal");
+    const modalClose = document.getElementById("modalClose");
+    const modalPhotoWrap = document.getElementById("modalPhotoWrap");
+    const modalId = document.getElementById("modalId");
+    const modalKelas = document.getElementById("modalKelas");
+    const modalName = document.getElementById("modalName");
+    const modalTtl = document.getElementById("modalTtl");
+    const modalUmur = document.getElementById("modalUmur");
+    const modalPendidikan = document.getElementById("modalPendidikan");
+    const modalHobi = document.getElementById("modalHobi");
+    const modalAlamat = document.getElementById("modalAlamat");
+    const modalFileHint = document.getElementById("modalFileHint");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    let activeFilter = "ALL";
+    let searchQuery = "";
+    let sortAZ = false;
+    let currentFiltered = [...students];
+    let currentModalIndex = 0;
+
+    totalBadge.textContent = students.length;
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function padId(num) {
+      return "#" + String(num).padStart(2, "0");
+    }
+
+    function createFallback(name, index) {
+      const div = document.createElement("div");
+      div.className = "avatar-fallback";
+      div.style.background = fallbackGradients[index % fallbackGradients.length];
+      div.innerHTML = `
+        <span class="avatar-initials">${getInitials(name)}</span>
+        <span class="avatar-sub">PPLG '26</span>
+      `;
+      return div;
+    }
+
+    function matchesCategory(student, category) {
+      if (category === "ALL") return true;
+      const h = (student.hobi || "").toLowerCase();
+      if (category === "GAME") return h.includes("game") || h.includes("geme");
+      if (category === "MUSIK") return h.includes("musik") || h.includes("gitar") || h.includes("nonton") || h.includes("dracin");
+      if (category === "OLAHRAGA") return h.includes("badminton") || h.includes("volly") || h.includes("olahraga") || h.includes("futsal");
+      if (category === "KREATIF") {
+        return h.includes("edit") || h.includes("gambar") || h.includes("tulis") ||
+               h.includes("masak") || h.includes("nari") || h.includes("ultraman") ||
+               h.includes("rebahan") || h.includes("mancing");
+      }
+      return true;
+    }
+
+    function openModal(indexInFiltered) {
+      currentModalIndex = indexInFiltered;
+      const s = currentFiltered[currentModalIndex];
+      if (!s) return;
+
+      modalId.textContent = padId(s.id);
+      modalKelas.textContent = s.kelas;
+      modalName.textContent = s.name;
+      modalTtl.textContent = s.ttl || "-";
+      modalUmur.textContent = s.umur || "-";
+      modalPendidikan.textContent = s.pendidikan || "-";
+      modalHobi.textContent = s.hobi || "-";
+      modalAlamat.textContent = s.alamat || "-";
+      modalFileHint.textContent = s.img;
+
+      modalPhotoWrap.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = s.img;
+      img.alt = `Foto ${s.name}`;
+      img.addEventListener("error", () => {
+        img.replaceWith(createFallback(s.name, s.id - 1));
+      });
+      modalPhotoWrap.appendChild(img);
+
+      bioModal.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeModal() {
+      bioModal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    function navigateModal(step) {
+      if (currentFiltered.length === 0) return;
+      const nextIdx = (currentModalIndex + step + currentFiltered.length) % currentFiltered.length;
+      openModal(nextIdx);
+    }
+
+    function render() {
+      let filtered = students.filter((s) => {
+        const matchCat = matchesCategory(s, activeFilter);
+        const q = searchQuery.toLowerCase();
+        const matchText =
+          s.name.toLowerCase().includes(q) ||
+          s.kelas.toLowerCase().includes(q) ||
+          s.alamat.toLowerCase().includes(q) ||
+          s.hobi.toLowerCase().includes(q) ||
+          s.pendidikan.toLowerCase().includes(q) ||
+          s.ttl.toLowerCase().includes(q) ||
+          String(s.id).includes(q);
+        return matchCat && matchText;
+      });
+
+      if (sortAZ) {
+        filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name, "id"));
+      }
+
+      currentFiltered = filtered;
+      visibleCount.textContent = filtered.length;
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.add("show");
+        return;
+      }
+
+      emptyState.classList.remove("show");
+
+      filtered.forEach((student, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.style.animationDelay = `${Math.min(idx * 30, 320)}ms`;
+
+        const subText = student.hobi && student.hobi !== "-"
+          ? `Hobi: ${student.hobi}`
+          : student.pendidikan !== "-" ? student.pendidikan : "Lihat biodata";
+
+        card.innerHTML = `
+          <div class="card-media">
+            <div class="media-badges">
+              <span class="badge-id">${padId(student.id)}</span>
+              <span class="badge-class">${student.kelas}</span>
+            </div>
+            <img src="${student.img}" alt="Foto ${student.name}" loading="lazy" />
+          </div>
+
+          <div class="card-body">
+            <div class="student-info">
+              <h3 class="student-name">${student.name}</h3>
+              <span class="student-sub">${subText}</span>
+            </div>
+            <div class="cta-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </div>
+          </div>
+        `;
+
+        const imgEl = card.querySelector("img");
+        imgEl.addEventListener("error", () => {
+          imgEl.replaceWith(createFallback(student.name, student.id - 1));
+        });
+
+        card.addEventListener("click", () => openModal(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    // Event: Live Search
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      clearBtn.classList.toggle("show", searchQuery.length > 0);
+      render();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearBtn.classList.remove("show");
+      searchInput.focus();
+      render();
+    });
+
+    // Event: Filter
+    filterGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      render();
+    });
+
+    // Event: Sort A-Z
+    sortBtn.addEventListener("click", () => {
+      sortAZ = !sortAZ;
+      sortBtn.classList.toggle("active", sortAZ);
+      sortBtn.textContent = sortAZ ? "A–Z ✓" : "A–Z ↕";
+      render();
+    });
+
+    // Event: Reset Empty State
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearBtn.classList.remove("show");
+      activeFilter = "ALL";
+      document.querySelectorAll(".filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.filter === "ALL");
+      });
+      render();
+    });
+
+    // Modal Events
+    modalClose.addEventListener("click", closeModal);
+    prevBtn.addEventListener("click", () => navigateModal(-1));
+    nextBtn.addEventListener("click", () => navigateModal(1));
+    bioModal.addEventListener("click", (e) => {
+      if (e.target === bioModal) closeModal();
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (bioModal.classList.contains("open")) {
+        if (e.key === "Escape") closeModal();
+        if (e.key === "ArrowLeft") navigateModal(-1);
+        if (e.key === "ArrowRight") navigateModal(1);
+        return;
+      }
+
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.blur();
+      }
+    });
+
+    // Render awal
+    render();
+  </script>
+</body>
+</html>
